@@ -1,0 +1,8 @@
+rootProject.name = 'saas-platform'
+
+include 'starters:saas-starter-tenancy'
+include 'starters:saas-starter-auth'
+include 'starters:saas-starter-observability'
+include 'starters:saas-starter-billing'
+include 'starters:saas-starter-email'
+include 'starters:saas-starter-admin'

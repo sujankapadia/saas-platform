@@ -1,0 +1,36 @@
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'maven-publish'
+
+    group = rootProject.group
+    version = rootProject.version
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        implementation platform("org.springframework.boot:spring-boot-dependencies:4.0.3")
+        annotationProcessor platform("org.springframework.boot:spring-boot-dependencies:4.0.3")
+        testImplementation platform("org.springframework.boot:spring-boot-dependencies:4.0.3")
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                from components.java
+            }
+        }
+    }
+
+    tasks.named('test') {
+        useJUnitPlatform()
+    }
+}
