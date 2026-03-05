@@ -2,7 +2,7 @@ spring:
   application:
     name: feedback-app
   datasource:
-    url: jdbc:postgresql://localhost:5432/feedback
+    url: jdbc:postgresql://localhost:5433/feedback
     username: feedback
     password: feedback
   jpa:
