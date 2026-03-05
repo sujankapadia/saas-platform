@@ -1,69 +1,55 @@
 package com.saasplatform.starter.auth;
 
-import java.time.Instant;
-import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.transaction.annotation.Transactional;
 
 public class AuthService {
 
-    private final SaasUserRepository userRepository;
+    private final AuthUserService userService;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
 
-    public AuthService(SaasUserRepository userRepository,
+    public AuthService(AuthUserService userService,
                        PasswordEncoder passwordEncoder,
                        JwtTokenProvider tokenProvider) {
-        this.userRepository = userRepository;
+        this.userService = userService;
         this.passwordEncoder = passwordEncoder;
         this.tokenProvider = tokenProvider;
     }
 
-    @Transactional
     public AuthResponse register(RegisterRequest request) {
-        if (userRepository.existsByEmail(request.email())) {
+        if (userService.existsByEmail(request.email())) {
             throw new IllegalArgumentException("Email already registered: " + request.email());
         }
 
-        String tenantId = UUID.randomUUID().toString();
-
-        var user = new SaasUser();
-        user.setEmail(request.email());
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setTenantId(tenantId);
-        user.setRoles("USER");
-        user.setEnabled(true);
-        user.setCreatedAt(Instant.now());
-
-        user = userRepository.save(user);
+        String encoded = passwordEncoder.encode(request.password());
+        var user = userService.createUser(request.email(), encoded);
 
         String token = tokenProvider.generateToken(
-                user.getId().toString(), tenantId, user.getEmail(), user.getRoles());
+                user.userId(), user.tenantId(), user.email(), user.roles());
         String refreshToken = tokenProvider.generateRefreshToken(
-                user.getId().toString(), tenantId);
+                user.userId(), user.tenantId());
 
-        return new AuthResponse(token, refreshToken, user.getId().toString(), tenantId);
+        return new AuthResponse(token, refreshToken, user.userId(), user.tenantId());
     }
 
-    @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
-        var user = userRepository.findByEmail(request.email())
+        var user = userService.findByEmail(request.email())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
 
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+        if (!passwordEncoder.matches(request.password(), user.passwordHash())) {
             throw new IllegalArgumentException("Invalid credentials");
         }
 
-        if (!user.isEnabled()) {
+        if (!user.enabled()) {
             throw new IllegalArgumentException("Account is disabled");
         }
 
         String token = tokenProvider.generateToken(
-                user.getId().toString(), user.getTenantId(), user.getEmail(), user.getRoles());
+                user.userId(), user.tenantId(), user.email(), user.roles());
         String refreshToken = tokenProvider.generateRefreshToken(
-                user.getId().toString(), user.getTenantId());
+                user.userId(), user.tenantId());
 
-        return new AuthResponse(token, refreshToken, user.getId().toString(), user.getTenantId());
+        return new AuthResponse(token, refreshToken, user.userId(), user.tenantId());
     }
 
     public AuthResponse refresh(RefreshRequest request) {
@@ -80,11 +66,11 @@ public class AuthService {
         String userId = claims.getSubject();
         String tenantId = claims.get("tenantId", String.class);
 
-        var user = userRepository.findById(UUID.fromString(userId))
+        var user = userService.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         String token = tokenProvider.generateToken(
-                userId, tenantId, user.getEmail(), user.getRoles());
+                userId, tenantId, user.email(), user.roles());
         String newRefreshToken = tokenProvider.generateRefreshToken(userId, tenantId);
 
         return new AuthResponse(token, newRefreshToken, userId, tenantId);

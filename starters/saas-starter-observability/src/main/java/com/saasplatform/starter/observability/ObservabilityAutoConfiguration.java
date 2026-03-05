@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Bean;
 public class ObservabilityAutoConfiguration {
 
     @Bean
-    public RequestContextFilter requestContextFilter() {
+    public RequestContextFilter saasRequestContextFilter() {
         return new RequestContextFilter();
     }
 }
