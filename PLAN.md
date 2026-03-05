@@ -129,24 +129,32 @@ Each gets:
 
 ## Future Phases (not this session)
 
-### Phase 2: Billing, Email, Admin Starters
+### Phase 2: Feedback App Frontend
+- Vite + React + TypeScript frontend for the feedback-app
+- Auth flows (register, login, token refresh) against the existing API
+- Feedback CRUD UI exercising tenant-scoped endpoints
+- Validates end-to-end: CORS, JWT lifecycle, API response shapes, tenant isolation from a real client
+- E2E tests (Playwright): register, login, CRUD, tenant isolation, token refresh, route guards
+- Extract shared components into `saas-ui` afterward once the right abstractions are clear
+
+### Phase 3: Shared Frontend Library (`saas-ui`)
+- Extract proven components from feedback-app frontend into a shared library
+- MUI theme system with per-product customization
+- Shared components: auth forms, layout shell, data tables
+- TanStack Query hooks for auth APIs
+- Published as npm package to GitHub Packages
+
+### Phase 4: Billing, Email, Admin Starters
 - Full Stripe integration in `saas-starter-billing`
 - SES/SendGrid integration in `saas-starter-email`
 - Admin endpoints and audit logging in `saas-starter-admin`
 
-### Phase 3: Frontend Shared Library (`saas-ui`)
-- Vite + React + TypeScript project
-- MUI theme system with per-product customization
-- Shared components: auth forms, layout shell, data tables, billing pages
-- TanStack Query hooks for auth/billing/admin APIs
-- Published as npm package to GitHub Packages
-
-### Phase 4: Infrastructure
+### Phase 5: Infrastructure
 - Terraform modules (networking, ECS, RDS, CDN)
 - GitHub Actions CI/CD for saas-platform (test + publish starters)
 - GitHub Actions CI/CD template for product repos
 
-### Phase 5: Scaffolding Tool & Sample Product
+### Phase 6: Scaffolding Tool & Sample Product
 - `tools/new-product` script that generates a new product repo
 - Sample product repo demonstrating all starters + saas-ui working together
 - docker-compose for local development
